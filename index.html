@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CafeMuda">
+<meta name="theme-color" content="#173317">
+<title>CafeMuda</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cafe:#2e1a0e;--cafe-mid:#5c3317;--terra:#c47a3a;
+  --verd-esc:#173317;--verd:#275427;--verd-med:#3d7a36;--verd-clr:#6aaa5e;--folha:#9fd48a;
+  --areia:#f4ede0;--areia-m:#e8d8c0;--areia-e:#d4bfa0;--branco:#fdfaf5;
+  --cinza:#7a6a58;--cinza-c:#b8a890;--erro:#c0392b;--aviso:#d68910;
+  --sw:220px;--r:10px;--r2:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:"DM Sans",sans-serif;background:var(--areia);color:var(--cafe);min-height:100vh;font-size:14px}
+
+/* SIDEBAR */
+.sb{position:fixed;left:0;top:0;width:var(--sw);height:100vh;background:var(--verd-esc);display:flex;flex-direction:column;z-index:200;overflow-y:auto;transition:transform .3s}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo .ico{font-size:22px}
+.sb-logo h2{font-family:"Playfair Display",serif;font-size:16px;color:var(--folha);font-weight:700;margin-top:4px}
+.sb-logo p{font-size:9px;color:var(--verd-clr);text-transform:uppercase;letter-spacing:2px}
+.nav{flex:1;padding:10px 6px}
+.ng{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:rgba(159,212,138,.35);font-weight:600;padding:10px 10px 4px}
+.nb{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:8px;border:none;background:none;color:rgba(255,255,255,.5);font-family:"DM Sans",sans-serif;font-size:13px;cursor:pointer;transition:all .15s;text-align:left;position:relative}
+.nb:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8)}
+.nb.active{background:rgba(159,212,138,.13);color:var(--folha);font-weight:500}
+.nb.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--folha);border-radius:0 3px 3px 0}
+.ni{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--terra);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:20px}
+.sb-foot{padding:12px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:8px}
+.sb-av{width:30px;height:30px;background:var(--verd-med);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+
+/* MAIN */
+.main{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:13px 22px;background:var(--branco);border-bottom:1px solid var(--areia-m);position:sticky;top:0;z-index:100}
+.menu-tog{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--cafe);padding:2px}
+.tb-title{font-family:"Playfair Display",serif;font-size:19px;font-weight:700;flex:1}
+.tb-date{font-size:11px;color:var(--cinza)}
+.pc{flex:1;padding:22px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:8px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--verd);color:#fff}.btn-primary:hover{background:var(--verd-med)}
+.btn-secondary{background:var(--areia);color:var(--cafe);border:1px solid var(--areia-e)}.btn-secondary:hover{background:var(--areia-m)}
+.btn-danger{background:#fde8e6;color:var(--erro)}.btn-danger:hover{background:#f5c6c2}
+.btn-terra{background:var(--terra);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-icon{padding:6px 8px}
+
+/* CARDS */
+.card{background:var(--branco);border-radius:var(--r);border:1px solid var(--areia-m);overflow:hidden;margin-bottom:16px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--areia-m);gap:8px;flex-wrap:wrap}
+.card-title{font-family:"Playfair Display",serif;font-size:15px;font-weight:600}
+.card-body{padding:16px}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--branco);border-radius:var(--r);padding:16px;border:1px solid var(--areia-m)}
+.kpi-ico{font-size:18px;margin-bottom:8px}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--cinza);font-weight:600;margin-bottom:5px}
+.kpi-val{font-family:"Playfair Display",serif;font-size:26px;font-weight:700;line-height:1}
+.kpi-sub{font-size:11px;color:var(--cinza);margin-top:4px}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.tag-verde{background:#dff0d8;color:#276221}.tag-amarelo{background:#fef9c3;color:#854d0e}
+.tag-vermelho{background:#fde8e6;color:var(--erro)}.tag-azul{background:#dbeafe;color:#1e40af}
+.tag-terra{background:#fde8d3;color:#9a3412}.tag-cinza{background:var(--areia-m);color:var(--cinza)}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th{text-align:left;padding:8px 11px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--cinza);font-weight:600;background:var(--areia);border-bottom:1px solid var(--areia-m);white-space:nowrap}
+td{padding:10px 11px;font-size:13px;border-bottom:1px solid var(--areia);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf5ec}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:11px;font-weight:600;color:var(--cinza);text-transform:uppercase;letter-spacing:.8px}
+.fi,.fse,.fta{padding:9px 11px;border:1.5px solid var(--areia-m);border-radius:7px;font-family:"DM Sans",sans-serif;font-size:13px;color:var(--cafe);background:var(--branco);transition:border-color .15s;outline:none;width:100%}
+.fi:focus,.fse:focus,.fta:focus{border-color:var(--verd)}
+.fta{resize:vertical;min-height:68px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(46,26,14,.45);z-index:500;align-items:center;justify-content:center;padding:14px}
+.mo.open{display:flex}
+.md{background:var(--branco);border-radius:var(--r2);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 40px rgba(46,26,14,.18)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--areia-m);position:sticky;top:0;background:var(--branco);z-index:1}
+.mt{font-family:"Playfair Display",serif;font-size:16px;font-weight:700}
+.mc{background:none;border:none;font-size:20px;cursor:pointer;color:var(--cinza);padding:2px 6px;border-radius:4px}
+.mc:hover{background:var(--areia)}
+.mb{padding:20px;display:flex;flex-direction:column;gap:13px}
+.mf{padding:14px 20px;border-top:1px solid var(--areia-m);display:flex;justify-content:flex-end;gap:8px}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.sw-wrap{display:flex;align-items:center;gap:7px;padding:7px 11px;background:var(--branco);border:1.5px solid var(--areia-m);border-radius:8px;flex:1;min-width:160px}
+.sw-wrap input{border:none;outline:none;font-family:"DM Sans",sans-serif;font-size:13px;background:transparent;color:var(--cafe);width:100%}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--verd-esc);color:var(--folha);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;display:none;gap:8px;align-items:center;box-shadow:0 4px 20px rgba(46,26,14,.2);max-width:300px}
+.toast.show{display:flex}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.task-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--areia);cursor:pointer}
+.task-item:last-child{border-bottom:none}
+.task-chk{width:16px;height:16px;border-radius:50%;border:2px solid var(--areia-e);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700}
+.task-chk.done{background:var(--verd);border-color:var(--verd)}
+.task-lbl{font-size:13px;flex:1}
+.task-lbl.done{text-decoration:line-through;color:var(--cinza-c)}
+
+/* PRODUCAO */
+.setor-card{background:var(--branco);border-radius:var(--r);border:1px solid var(--areia-m);margin-bottom:16px;overflow:hidden}
+.setor-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:var(--areia);border-bottom:1px solid var(--areia-m);gap:8px;flex-wrap:wrap;cursor:pointer}
+.setor-nm{font-family:"Playfair Display",serif;font-size:15px;font-weight:600;flex:1}
+.tipo-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.tb-sac{background:#fde8d3;color:#9a3412}.tb-tub{background:#dbeafe;color:#1e40af}.tb-pap{background:#dff0d8;color:#276221}
+.prod-table{width:100%;border-collapse:collapse;min-width:780px}
+.prod-table th{text-align:center;padding:7px 9px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--cinza);font-weight:600;background:var(--areia);border-bottom:1px solid var(--areia-m);white-space:nowrap}
+.prod-table th.L{text-align:left}
+.prod-table td{padding:6px 9px;font-size:13px;border-bottom:1px solid var(--areia);text-align:center;vertical-align:middle}
+.prod-table td.L{text-align:left}
+.prod-table tr:hover td{background:#faf5ec}
+.tr-tot td{background:var(--verd-esc) !important;color:var(--folha);font-weight:700;border-top:2px solid var(--verd)}
+.ni-inp{width:76px;padding:4px 6px;border:1.5px solid var(--areia-m);border-radius:5px;font-family:"DM Mono",monospace;font-size:12px;text-align:center;outline:none;background:var(--branco);transition:border-color .15s}
+.ni-inp:focus{border-color:var(--verd)}
+.cl-inp{width:100%;padding:4px 7px;border:1.5px solid var(--areia-m);border-radius:5px;font-family:"DM Sans",sans-serif;font-size:12px;outline:none;background:var(--branco)}
+.cl-inp:focus{border-color:var(--verd)}
+.pct-h{color:var(--verd-med);font-weight:600;font-family:"DM Mono",monospace;font-size:12px}
+.pct-m{color:var(--aviso);font-weight:600;font-family:"DM Mono",monospace;font-size:12px}
+.pct-l{color:var(--erro);font-weight:600;font-family:"DM Mono",monospace;font-size:12px}
+
+/* TIPO BTNS */
+.tipo-group{display:flex;gap:10px;flex-wrap:wrap}
+.tipo-btn{padding:7px 16px;border-radius:8px;border:2px solid var(--areia-e);background:var(--areia);font-family:"DM Sans",sans-serif;font-size:13px;cursor:pointer;transition:all .15s}
+.tipo-btn.selected-sac{border-color:#c47a3a;background:#fde8d3;color:#9a3412;font-weight:600}
+.tipo-btn.selected-tub{border-color:#3b82f6;background:#dbeafe;color:#1e40af;font-weight:600}
+.tipo-btn.selected-pap{border-color:#3d7a36;background:#dff0d8;color:#276221;font-weight:600}
+
+/* FINANCEIRO */
+.fin-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.fin-card{background:var(--branco);border-radius:var(--r);border:1px solid var(--areia-m);padding:16px;text-align:center}
+.fin-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--cinza);font-weight:600;margin-bottom:7px}
+.fin-val{font-family:"Playfair Display",serif;font-size:24px;font-weight:700}
+
+/* AGENDA */
+.agenda-grid{display:grid;grid-template-columns:1fr 270px;gap:14px}
+.cal-wds{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:3px}
+.cal-wd{font-size:10px;font-weight:600;color:var(--cinza);text-transform:uppercase;padding:5px 0}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--cafe);transition:all .12s;position:relative}
+.cal-day:hover{background:var(--areia)}
+.cal-day.today{background:var(--verd);color:#fff;font-weight:700}
+.cal-day.other{color:var(--cinza-c)}
+.ev-card{padding:9px 11px;border-radius:7px;border:1px solid var(--areia-m);border-left:3px solid var(--verd);margin-bottom:7px;background:var(--branco)}
+.ev-card.agua{border-left-color:#3b82f6}.ev-card.adubo{border-left-color:var(--terra)}.ev-card.urgente{border-left-color:var(--erro)}
+.ev-title{font-size:13px;font-weight:600}.ev-time{font-size:11px;color:var(--cinza);margin-top:2px}.ev-det{font-size:11px;color:var(--cinza);margin-top:2px}
+
+/* EXPORT MENU */
+.exp-wrap{position:relative;display:inline-block}
+.exp-menu{display:none;position:absolute;right:0;top:110%;background:var(--branco);border:1px solid var(--areia-m);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:300;min-width:160px;overflow:hidden}
+.exp-menu.open{display:block}
+.exp-opt{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;color:var(--cafe);transition:background .15s}
+.exp-opt:hover{background:var(--areia)}
+
+/* PRINT */
+#print-area{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow:auto;padding:32px}
+#print-area.show{display:block}
+.print-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid var(--verd-esc)}
+.print-logo{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:var(--cafe)}
+.print-info{text-align:right;font-size:12px;color:var(--cinza);line-height:1.7}
+.print-title{font-family:"Playfair Display",serif;font-size:16px;font-weight:700;margin:16px 0 10px}
+.ptable{width:100%;border-collapse:collapse;margin-bottom:16px}
+.ptable th{background:var(--verd-esc);color:#fff;padding:7px 10px;font-size:11px;text-align:left;text-transform:uppercase;letter-spacing:1px}
+.ptable td{padding:7px 10px;border-bottom:1px solid var(--areia-m);font-size:13px}
+.ptable tr:nth-child(even) td{background:var(--areia)}
+.no-print{margin-bottom:20px;display:flex;gap:8px}
+@media print{.no-print{display:none !important} body>*:not(#print-area){display:none !important} #print-area{position:static !important}}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sb{transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .sb-ov.open{display:block}
+  .main{margin-left:0}
+  .menu-tog{display:block}
+  .tb-date{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+  .agenda-grid{grid-template-columns:1fr}
+  .fin-sum{grid-template-columns:1fr}
+  .fr{grid-template-columns:1fr}
+  .pc{padding:14px}
+  .topbar{padding:11px 13px}
+}
+@media(max-width:480px){.kpi-grid{gap:8px}.kpi-val{font-size:20px}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+<nav class="sb" id="sidebar">
+  <div class="sb-logo">
+    <div class="ico">&#9749;</div>
+    <h2>CafeMuda</h2>
+    <p>Gestao de Viveiro</p>
+  </div>
+  <div class="nav">
+    <div class="ng">Principal</div>
+    <button class="nb active" data-page="dashboard"><span class="ni">&#8962;</span>Dashboard</button>
+    <div class="ng">Producao</div>
+    <button class="nb" data-page="producao"><span class="ni">&#127981;</span>Prod. por Setor</button>
+    <button class="nb" data-page="mudas"><span class="ni">&#127807;</span>Mudas<span class="nbadge" id="badge-mudas">0</span></button>
+    <button class="nb" data-page="estoque"><span class="ni">&#128230;</span>Estoque</button>
+    <button class="nb" data-page="agenda"><span class="ni">&#128197;</span>Agenda</button>
+    <div class="ng">Comercial</div>
+    <button class="nb" data-page="vendas"><span class="ni">&#128717;</span>Vendas</button>
+    <button class="nb" data-page="clientes"><span class="ni">&#128100;</span>Clientes</button>
+    <div class="ng">Gestao</div>
+    <button class="nb" data-page="financeiro"><span class="ni">&#128176;</span>Financeiro</button>
+    <button class="nb" data-page="relatorios"><span class="ni">&#128202;</span>Relatorios</button>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av">&#128104;&#8205;&#127807;</div>
+      <div>
+        <div style="font-size:12px;color:rgba(255,255,255,.7);font-weight:500">CafeMuda</div>
+        <div style="font-size:10px;color:var(--verd-clr)">Viveiro</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="menu-tog" onclick="openSB()">&#9776;</button>
+    <div class="tb-title" id="tb-title">Dashboard</div>
+    <div class="tb-date" id="tb-date"></div>
+  </div>
+  <div class="pc">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-ico">&#127807;</div><div class="kpi-lbl">Mudas em Viveiro</div><div class="kpi-val" id="kpi-mudas">0</div><div class="kpi-sub" id="kpi-mudas-s">0 lotes</div></div>
+        <div class="kpi"><div class="kpi-ico">&#128230;</div><div class="kpi-lbl">Itens Estoque</div><div class="kpi-val" id="kpi-est">0</div><div class="kpi-sub" id="kpi-est-s">0 com estoque baixo</div></div>
+        <div class="kpi"><div class="kpi-ico">&#128717;</div><div class="kpi-lbl">Vendas (mes)</div><div class="kpi-val" id="kpi-ven">R$0</div><div class="kpi-sub" id="kpi-ven-s">0 vendas</div></div>
+        <div class="kpi"><div class="kpi-ico">&#127981;</div><div class="kpi-lbl">Setores Ativos</div><div class="kpi-val" id="kpi-set">0</div><div class="kpi-sub">setores</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Tarefas de Hoje</div><button class="btn btn-secondary btn-sm" onclick="goPage('agenda')">Ver agenda</button></div>
+          <div class="card-body" id="dash-tasks">
+            <div class="task-item" onclick="toggleTask(this)"><div class="task-chk"></div><div class="task-lbl">Irrigacao - Lote A</div><span class="tag tag-vermelho">Urgente</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="task-chk"></div><div class="task-lbl">Adubacao NPK - Lote B</div><span class="tag tag-vermelho">Urgente</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="task-chk done">&#10003;</div><div class="task-lbl done">Verificar mudas prontas</div><span class="tag tag-cinza">Feito</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="task-chk"></div><div class="task-lbl">Inspecao de pragas - Lote C</div><span class="tag tag-amarelo">Hoje</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-hdr"><div class="card-title">Mudas por Variedade</div></div>
+            <div class="card-body" id="dash-chart"><div style="color:var(--cinza);font-size:12px;text-align:center;padding:14px 0">Cadastre mudas para visualizar</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Alertas</div></div>
+            <div class="card-body" id="dash-alerts" style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:9px;padding:8px 10px;background:var(--areia);border-radius:7px"><span>&#9888;&#65039;</span><div><div style="font-size:12px;font-weight:600">Estoque Baixo</div><div style="font-size:11px;color:var(--cinza)">Cadastre itens para monitorar</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCAO -->
+    <div class="page" id="page-producao">
+      <div class="filters">
+        <div class="sw-wrap"><span>&#128269;</span><input type="text" id="busca-setor" placeholder="Buscar setor ou clone..." oninput="renderSetores()"></div>
+        <div class="exp-wrap">
+          <button class="btn btn-terra btn-sm" onclick="toggleExpMenu(this)">&#11015; Exportar &#9660;</button>
+          <div class="exp-menu">
+            <div class="exp-opt" onclick="closeExpMenus();exportCSV('setores')">&#128202; Excel (.csv)</div>
+            <div class="exp-opt" onclick="closeExpMenus();imprimirSetores()">&#128424; PDF / Imprimir</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openMo('mo-setor')">+ Novo Setor</button>
+      </div>
+      <div id="setores-wrap"></div>
+    </div>
+
+    <!-- MUDAS -->
+    <div class="page" id="page-mudas">
+      <div class="filters">
+        <div class="sw-wrap"><span>&#128269;</span><input type="text" id="busca-muda" placeholder="Buscar lote ou variedade..." oninput="renderMudas()"></div>
+        <select class="fse" style="width:auto;font-size:13px;padding:7px 10px" id="filtro-status-muda" onchange="renderMudas()">
+          <option value="">Todos os status</option>
+          <option>Semente</option><option>Muda</option><option>Pronta</option><option>Vendida</option>
+        </select>
+        <div class="exp-wrap">
+          <button class="btn btn-terra btn-sm" onclick="toggleExpMenu(this)">&#11015; Exportar &#9660;</button>
+          <div class="exp-menu">
+            <div class="exp-opt" onclick="closeExpMenus();exportCSV('mudas')">&#128202; Excel (.csv)</div>
+            <div class="exp-opt" onclick="closeExpMenus();imprimirMudas()">&#128424; PDF / Imprimir</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Registro de Mudas</div><button class="btn btn-primary btn-sm" onclick="openMo('mo-muda')">+ Nova Muda</button></div>
+        <div class="tw"><table><thead><tr><th>Lote</th><th>Variedade</th><th>Qtd</th><th>Custo/Muda</th><th>Custo Total</th><th>Plantio</th><th>Prev. Venda</th><th>Status</th><th></th></tr></thead><tbody id="mudas-tbody"></tbody></table></div>
+      </div>
+      <div id="custo-wrap"></div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div class="page" id="page-estoque">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="openMo('mo-est')">+ Novo Item</button>
+        <button class="btn btn-secondary btn-sm" onclick="openMo('mo-mov')">&#8597; Movimentacao</button>
+        <div class="exp-wrap">
+          <button class="btn btn-terra btn-sm" onclick="toggleExpMenu(this)">&#11015; Exportar &#9660;</button>
+          <div class="exp-menu">
+            <div class="exp-opt" onclick="closeExpMenus();exportCSV('estoque')">&#128202; Excel (.csv)</div>
+            <div class="exp-opt" onclick="closeExpMenus();imprimirEst()">&#128424; PDF / Imprimir</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div id="est-cats-wrap"></div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hdr"><div class="card-title">Historico de Movimentacoes</div></div>
+          <div class="card-body" id="hist-wrap"><div style="color:var(--cinza);font-size:12px;text-align:center;padding:18px 0">Nenhuma movimentacao.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="page" id="page-agenda">
+      <div class="agenda-grid">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hdr">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn btn-secondary btn-sm btn-icon" onclick="chMes(-1)">&#8249;</button>
+              <div class="card-title" id="cal-mes">Maio 2026</div>
+              <button class="btn btn-secondary btn-sm btn-icon" onclick="chMes(1)">&#8250;</button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openMo('mo-tar')">+ Tarefa</button>
+          </div>
+          <div class="card-body">
+            <div class="cal-wds"><div class="cal-wd">Dom</div><div class="cal-wd">Seg</div><div class="cal-wd">Ter</div><div class="cal-wd">Qua</div><div class="cal-wd">Qui</div><div class="cal-wd">Sex</div><div class="cal-wd">Sab</div></div>
+            <div class="cal-days" id="cal-days"></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:600;margin-bottom:10px">Proximas Tarefas</div>
+          <div id="ev-wrap">
+            <div class="ev-card agua"><div class="ev-title">&#128167; Irrigacao Lote A</div><div class="ev-time">Hoje - 07:00</div></div>
+            <div class="ev-card adubo"><div class="ev-title">&#127807; Adubacao NPK</div><div class="ev-time">Hoje - 09:00</div></div>
+            <div class="ev-card urgente"><div class="ev-title">&#128680; Inspecao de pragas</div><div class="ev-time">Hoje - 14:00</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VENDAS -->
+    <div class="page" id="page-vendas">
+      <div class="filters">
+        <div class="sw-wrap"><span>&#128269;</span><input type="text" id="busca-venda" placeholder="Buscar cliente..." oninput="renderVendas()"></div>
+        <div class="exp-wrap">
+          <button class="btn btn-terra btn-sm" onclick="toggleExpMenu(this)">&#11015; Exportar &#9660;</button>
+          <div class="exp-menu">
+            <div class="exp-opt" onclick="closeExpMenus();exportCSV('vendas')">&#128202; Excel (.csv)</div>
+            <div class="exp-opt" onclick="closeExpMenus();imprimirVendas()">&#128424; PDF / Imprimir</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Registro de Vendas</div><button class="btn btn-primary btn-sm" onclick="openMo('mo-venda')">+ Nova Venda</button></div>
+        <div class="tw"><table><thead><tr><th>Data Pedido</th><th>Entrega Prev.</th><th>Cliente</th><th>Variedades</th><th>Total Mudas</th><th>Valor Total</th><th>Status</th><th></th></tr></thead><tbody id="vendas-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="filters">
+        <div class="sw-wrap"><span>&#128269;</span><input type="text" id="busca-cli" placeholder="Buscar cliente..." oninput="renderClientes()"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Clientes</div><button class="btn btn-primary btn-sm" onclick="openMo('mo-cli')">+ Novo Cliente</button></div>
+        <div class="tw"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Cidade</th><th>Localizacao</th><th>Compras</th><th>Total Gasto</th><th></th></tr></thead><tbody id="cli-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div class="page" id="page-financeiro">
+      <div class="fin-sum">
+        <div class="fin-card"><div class="fin-lbl">Receitas (mes)</div><div class="fin-val" style="color:var(--verd)">R$ <span id="f-rec">0,00</span></div></div>
+        <div class="fin-card"><div class="fin-lbl">Despesas (mes)</div><div class="fin-val" style="color:var(--erro)">R$ <span id="f-des">0,00</span></div></div>
+        <div class="fin-card"><div class="fin-lbl">Saldo</div><div class="fin-val" id="f-sal-el">R$ <span id="f-sal">0,00</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Lancamentos</div>
+          <div style="display:flex;gap:8px">
+            <div class="exp-wrap">
+              <button class="btn btn-terra btn-sm" onclick="toggleExpMenu(this)">&#11015; Exportar &#9660;</button>
+              <div class="exp-menu">
+                <div class="exp-opt" onclick="closeExpMenus();exportCSV('fin')">&#128202; Excel (.csv)</div>
+                <div class="exp-opt" onclick="closeExpMenus();imprimirFin()">&#128424; PDF / Imprimir</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openMo('mo-lan')">+ Lancamento</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>Data</th><th>Descricao</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr></thead><tbody id="fin-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- RELATORIOS -->
+    <div class="page" id="page-relatorios">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Resumo Geral</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="rel-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="mo-setor">
+  <div class="md">
+    <div class="mh"><div class="mt">&#127981; Novo Setor</div><button class="mc" onclick="closeMo('mo-setor')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Nome do Setor</label><input class="fi" id="s-nome" placeholder="Ex: Setor A - Casa de Vegetacao"></div>
+      <div class="fg"><label class="fl">Responsavel</label><input class="fi" id="s-resp" placeholder="Nome do responsavel (opcional)"></div>
+      <div class="fg">
+        <label class="fl">Tipo de Muda</label>
+        <div class="tipo-group" id="tipo-group">
+          <button type="button" class="tipo-btn selected-sac" data-tipo="sacola" onclick="selTipo(this)">&#128084; Sacola</button>
+          <button type="button" class="tipo-btn" data-tipo="tubete" onclick="selTipo(this)">&#129513; Tubete</button>
+          <button type="button" class="tipo-btn" data-tipo="paper" onclick="selTipo(this)">&#128196; Paper Pot</button>
+        </div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-setor')">Cancelar</button><button class="btn btn-primary" onclick="saveSetor()">Criar Setor</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-muda">
+  <div class="md">
+    <div class="mh"><div class="mt">&#127807; Nova Muda</div><button class="mc" onclick="closeMo('mo-muda')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fr">
+        <div class="fg"><label class="fl">Lote</label><input class="fi" id="m-lote" placeholder="Ex: Lote A"></div>
+        <div class="fg"><label class="fl">Variedade</label><input class="fi" id="m-var" placeholder="Ex: Catuai Vermelho"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Quantidade</label><input class="fi" id="m-qtd" type="number" placeholder="0"></div>
+        <div class="fg"><label class="fl">Custo por Muda (R$)</label><input class="fi" id="m-custo" type="number" step="0.01" placeholder="0,00"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Data Plantio</label><input class="fi" id="m-plantio" type="date"></div>
+        <div class="fg"><label class="fl">Prev. Venda</label><input class="fi" id="m-prev" type="date"></div>
+      </div>
+      <div class="fg"><label class="fl">Status</label><select class="fse" id="m-st"><option>Semente</option><option>Muda</option><option>Pronta</option><option>Vendida</option></select></div>
+      <div class="fg"><label class="fl">Observacoes</label><textarea class="fta" id="m-obs" placeholder="Notas..."></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-muda')">Cancelar</button><button class="btn btn-primary" onclick="saveMuda()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-est">
+  <div class="md">
+    <div class="mh"><div class="mt">&#128230; Novo Item de Estoque</div><button class="mc" onclick="closeMo('mo-est')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fr">
+        <div class="fg"><label class="fl">Nome</label><input class="fi" id="e-nome" placeholder="Ex: Fertilizante NPK"></div>
+        <div class="fg"><label class="fl">Categoria</label><select class="fse" id="e-cat"><option>Insumo</option><option>Embalagem</option><option>Defensivo</option><option>Ferramenta</option><option>Outro</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Quantidade</label><input class="fi" id="e-qtd" type="number" placeholder="0"></div>
+        <div class="fg"><label class="fl">Unidade</label><select class="fse" id="e-un"><option>kg</option><option>L</option><option>sacos</option><option>un</option><option>caixas</option><option>g</option><option>mL</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Estoque Minimo</label><input class="fi" id="e-min" type="number" placeholder="Alerta abaixo deste valor"></div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-est')">Cancelar</button><button class="btn btn-primary" onclick="saveEst()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-mov">
+  <div class="md">
+    <div class="mh"><div class="mt">&#8597; Movimentacao de Estoque</div><button class="mc" onclick="closeMo('mo-mov')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Item</label><input class="fi" id="mv-item" placeholder="Nome do item"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Tipo</label><select class="fse" id="mv-tipo"><option value="entrada">&#8593; Entrada</option><option value="saida">&#8595; Saida</option><option value="ajuste">&#9881; Ajuste</option></select></div>
+        <div class="fg"><label class="fl">Quantidade</label><input class="fi" id="mv-qtd" type="number" placeholder="0"></div>
+      </div>
+      <div class="fg"><label class="fl">Motivo / Observacao</label><input class="fi" id="mv-obs" placeholder="Ex: Compra de fornecedor..."></div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-mov')">Cancelar</button><button class="btn btn-primary" onclick="saveMov()">Registrar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-venda">
+  <div class="md" style="max-width:540px">
+    <div class="mh"><div class="mt">&#128717; Nova Venda</div><button class="mc" onclick="closeMo('mo-venda')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fr">
+        <div class="fg"><label class="fl">Cliente</label><input class="fi" id="v-cli" placeholder="Nome do cliente"></div>
+        <div class="fg"><label class="fl">Data do Pedido</label><input class="fi" id="v-data" type="date"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Data Prevista de Entrega</label><input class="fi" id="v-entrega" type="date"></div>
+        <div class="fg"><label class="fl">Status</label><select class="fse" id="v-status"><option>Pendente</option><option>Pago</option><option>Entregue</option></select></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Variedades / Itens</label>
+        <div id="v-vars-wrap"></div>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;align-self:flex-start" onclick="addVendaVar()">+ Adicionar variedade</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--areia);border-radius:7px">
+        <span style="font-size:13px;font-weight:600">Total da Venda</span>
+        <span style="font-family:DM Mono,monospace;font-size:16px;font-weight:700;color:var(--verd)" id="v-total-disp">R$ 0,00</span>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-venda')">Cancelar</button><button class="btn btn-primary" onclick="saveVenda()">Registrar Venda</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-cli">
+  <div class="md">
+    <div class="mh"><div class="mt">&#128100; Novo Cliente</div><button class="mc" onclick="closeMo('mo-cli')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Nome</label><input class="fi" id="c-nome" placeholder="Nome completo ou fazenda"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Telefone</label><input class="fi" id="c-tel" placeholder="(00) 00000-0000"></div>
+        <div class="fg"><label class="fl">Cidade</label><input class="fi" id="c-cidade" placeholder="Ex: Patrocinio - MG"></div>
+      </div>
+      <div class="fg"><label class="fl">Link de Localizacao da Fazenda</label><input class="fi" id="c-loc" placeholder="https://maps.google.com/..."></div>
+      <div class="fg"><label class="fl">Observacoes</label><textarea class="fta" id="c-obs" placeholder="Preferencias, historico..."></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-cli')">Cancelar</button><button class="btn btn-primary" onclick="saveCli()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-tar">
+  <div class="md">
+    <div class="mh"><div class="mt">&#128197; Nova Tarefa</div><button class="mc" onclick="closeMo('mo-tar')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Titulo</label><input class="fi" id="t-titulo" placeholder="Ex: Irrigacao Lote A"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Data</label><input class="fi" id="t-data" type="date"></div>
+        <div class="fg"><label class="fl">Horario</label><input class="fi" id="t-hora" type="time"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Tipo</label>
+          <select class="fse" id="t-tipo">
+            <option value="agua">Irrigacao</option>
+            <option value="adubo">Adubacao</option>
+            <option value="urgente">Urgente</option>
+            <option value="">Geral</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Lote</label><input class="fi" id="t-lote" placeholder="Ex: Lote A"></div>
+      </div>
+      <div class="fg"><label class="fl">Detalhes</label><textarea class="fta" id="t-det" placeholder="Descreva a tarefa..."></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-tar')">Cancelar</button><button class="btn btn-primary" onclick="saveTar()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-lan">
+  <div class="md">
+    <div class="mh"><div class="mt">&#128176; Novo Lancamento</div><button class="mc" onclick="closeMo('mo-lan')">&#x2715;</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Descricao</label><input class="fi" id="l-desc" placeholder="Ex: Compra de fertilizante"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Tipo</label><select class="fse" id="l-tipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
+        <div class="fg"><label class="fl">Categoria</label><select class="fse" id="l-cat"><option>Venda de Mudas</option><option>Insumos</option><option>Mao de Obra</option><option>Embalagens</option><option>Manutencao</option><option>Outros</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Valor (R$)</label><input class="fi" id="l-val" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="fg"><label class="fl">Data</label><input class="fi" id="l-data" type="date"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-secondary" onclick="closeMo('mo-lan')">Cancelar</button><button class="btn btn-primary" onclick="saveLan()">Salvar</button></div>
+  </div>
+</div>
+
+<!-- Modal Confirmar -->
+<div class="mo" id="mo-confirm">
+  <div class="md" style="max-width:340px">
+    <div class="mh"><div class="mt" style="color:var(--erro)">Confirmar</div><button class="mc" onclick="closeMo('mo-confirm')">&#x2715;</button></div>
+    <div class="mb"><p id="confirm-msg" style="font-size:14px"></p></div>
+    <div class="mf">
+      <button class="btn btn-secondary" onclick="closeMo('mo-confirm')">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print -->
+<div id="print-area">
+  <div class="no-print" style="margin-bottom:20px;display:flex;gap:8px">
+    <button class="btn btn-primary" onclick="window.print()">&#128424; Imprimir / Salvar PDF</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('print-area').classList.remove('show')">&#x2715; Fechar</button>
+  </div>
+  <div id="print-content"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+// DADOS
+// ================================================================
+var setores=[], mudas=[], estoqueItems=[], vendas=[], clientes=[], lancamentos=[], movs=[];
+var calAno=2026, calMes=4;
+
+// ================================================================
+// PERSISTENCIA
+// ================================================================
+function salvar(){
+  try{
+    localStorage.setItem("cm_s", JSON.stringify(setores));
+    localStorage.setItem("cm_m", JSON.stringify(mudas));
+    localStorage.setItem("cm_e", JSON.stringify(estoqueItems));
+    localStorage.setItem("cm_v", JSON.stringify(vendas));
+    localStorage.setItem("cm_c", JSON.stringify(clientes));
+    localStorage.setItem("cm_l", JSON.stringify(lancamentos));
+    localStorage.setItem("cm_mv", JSON.stringify(movs));
+  }catch(err){ console.warn("salvar:", err); }
+}
+function carregar(){
+  try{
+    var s=localStorage.getItem("cm_s"); if(s) setores=JSON.parse(s);
+    var m=localStorage.getItem("cm_m"); if(m) mudas=JSON.parse(m);
+    var e=localStorage.getItem("cm_e"); if(e) estoqueItems=JSON.parse(e);
+    var v=localStorage.getItem("cm_v"); if(v) vendas=JSON.parse(v);
+    var c=localStorage.getItem("cm_c"); if(c) clientes=JSON.parse(c);
+    var l=localStorage.getItem("cm_l"); if(l) lancamentos=JSON.parse(l);
+    var mv=localStorage.getItem("cm_mv"); if(mv) movs=JSON.parse(mv);
+  }catch(err){ console.warn("carregar:", err); }
+}
+
+// ================================================================
+// UTILS
+// ================================================================
+function H(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function N(v){ var n=parseInt(v,10); return isNaN(n)?0:n; }
+function F(v){ var n=parseFloat(v); return isNaN(n)?0:n; }
+function fData(d){
+  if(!d) return "-";
+  try{ return new Date(d+"T12:00").toLocaleDateString("pt-BR"); }catch(e){ return d; }
+}
+function toast(msg, ok){
+  var t=document.getElementById("toast");
+  t.innerHTML=(ok===false?"&#9888;&#65039;":"&#9989;")+" "+H(msg);
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t=setTimeout(function(){ t.classList.remove("show"); }, 3000);
+}
+function confirmar(msg, fn){
+  document.getElementById("confirm-msg").textContent=msg;
+  document.getElementById("confirm-ok").onclick=function(){
+    closeMo("mo-confirm");
+    fn();
+  };
+  openMo("mo-confirm");
+}
+function getVal(id){ return document.getElementById(id).value.trim(); }
+function setVal(id, v){ var el=document.getElementById(id); if(el) el.value=v||""; }
+function clearFields(ids){ ids.forEach(function(id){ setVal(id,""); }); }
+
+// ================================================================
+// NAVEGACAO
+// ================================================================
+var pageTitles={
+  dashboard:"Dashboard", producao:"Producao por Setor", mudas:"Mudas",
+  estoque:"Estoque", agenda:"Agenda", vendas:"Vendas", clientes:"Clientes",
+  financeiro:"Financeiro", relatorios:"Relatorios"
+};
+function goPage(id){
+  document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+  document.querySelectorAll(".nb").forEach(function(b){ b.classList.remove("active"); });
+  var pg=document.getElementById("page-"+id);
+  if(pg) pg.classList.add("active");
+  var btn=document.querySelector(".nb[data-page=\""+id+"\"]");
+  if(btn) btn.classList.add("active");
+  document.getElementById("tb-title").textContent=pageTitles[id]||id;
+  closeSB();
+  if(id==="agenda") renderCal();
+  if(id==="relatorios") renderRel();
+}
+function openSB(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("sb-ov").classList.add("open"); }
+function closeSB(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("sb-ov").classList.remove("open"); }
+
+// ================================================================
+// MODAIS
+// ================================================================
+function openMo(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.classList.add("open");
+  var today=new Date().toISOString().split("T")[0];
+  el.querySelectorAll("input[type=date]").forEach(function(i){ if(!i.value) i.value=today; });
+}
+function closeMo(id){
+  var el=document.getElementById(id);
+  if(el) el.classList.remove("open");
+}
+
+// ================================================================
+// KPIs
+// ================================================================
+function updateKPIs(){
+  var tm=mudas.reduce(function(s,m){ return s+m.qtd; },0);
+  document.getElementById("kpi-mudas").textContent=tm.toLocaleString("pt-BR");
+  document.getElementById("kpi-mudas-s").textContent=mudas.length+" lote(s)";
+  document.getElementById("kpi-est").textContent=estoqueItems.length;
+  var baixo=estoqueItems.filter(function(e){ return e.qtd<=e.min; }).length;
+  document.getElementById("kpi-est-s").textContent=baixo+" com estoque baixo";
+  var tv=vendas.reduce(function(s,v){ return s+(v.total||0); },0);
+  document.getElementById("kpi-ven").textContent="R$"+tv.toFixed(0);
+  document.getElementById("kpi-ven-s").textContent=vendas.length+" venda(s)";
+  document.getElementById("kpi-set").textContent=setores.length;
+  document.getElementById("badge-mudas").textContent=mudas.length;
+  // mini chart
+  var ch=document.getElementById("dash-chart");
+  if(mudas.length){
+    var bv={};
+    mudas.forEach(function(m){ bv[m.var]=(bv[m.var]||0)+m.qtd; });
+    var mx=Math.max.apply(null,Object.values(bv));
+    var html='';
+    for(var vn in bv){
+      var q=bv[vn];
+      html+='<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">';
+      html+='<div style="font-size:11px;color:var(--cinza);width:68px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+H(vn.split(' ')[0])+'</div>';
+      html+='<div style="flex:1;height:6px;background:var(--areia);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+(q/mx*100).toFixed(0)+'%;background:var(--verd);border-radius:4px"></div></div>';
+      html+='<div style="font-size:11px;font-family:DM Mono,monospace;width:36px">'+q.toLocaleString('pt-BR')+'</div></div>';
+    }
+    ch.innerHTML=html;
+  } else {
+    ch.innerHTML='<div style="color:var(--cinza);font-size:12px;text-align:center;padding:14px 0">Cadastre mudas para visualizar</div>';
+  }
+}
+
+// ================================================================
+// TASK (dashboard)
+// ================================================================
+function toggleTask(item){
+  var c=item.querySelector(".task-chk"), l=item.querySelector(".task-lbl");
+  if(c.classList.contains("done")){ c.classList.remove("done"); c.innerHTML=""; l.classList.remove("done"); }
+  else { c.classList.add("done"); c.innerHTML="&#10003;"; l.classList.add("done"); }
+}
+
+// ================================================================
+// TIPO SETOR
+// ================================================================
+function selTipo(btn){
+  document.querySelectorAll("#tipo-group .tipo-btn").forEach(function(b){ b.className="tipo-btn"; });
+  var t=btn.dataset.tipo;
+  if(t==="sacola") btn.className="tipo-btn selected-sac";
+  else if(t==="tubete") btn.className="tipo-btn selected-tub";
+  else btn.className="tipo-btn selected-pap";
+}
+function getTipo(){
+  var sel=document.querySelector("#tipo-group .tipo-btn[class*=selected]");
+  return sel?sel.dataset.tipo:"sacola";
+}
+
+// ================================================================
+// PRODUCAO
+// ================================================================
+function pctCls(v, inv){
+  if(v==="—") return "";
+  var n=parseFloat(v);
+  if(inv) return n>10?"pct-l":n>5?"pct-m":"pct-h";
+  return n>=70?"pct-h":n>=40?"pct-m":"pct-l";
+}
+function tipoBadgeHtml(t){
+  if(t==="sacola") return "<span class=\"tipo-badge tb-sac\">Sacola</span>";
+  if(t==="tubete") return "<span class=\"tipo-badge tb-tub\">Tubete</span>";
+  if(t==="paper")  return "<span class=\"tipo-badge tb-pap\">Paper Pot</span>";
+  return "";
+}
+
+function saveSetor(){
+  var nome=getVal("s-nome");
+  if(!nome){ toast("Informe o nome do setor.",false); return; }
+  var id="s"+Date.now();
+  setores.push({ id:id, nome:nome, resp:getVal("s-resp"), tipo:getTipo(), rows:[] });
+  salvar(); renderSetores(); updateKPIs();
+  closeMo("mo-setor");
+  clearFields(["s-nome","s-resp"]);
+  document.querySelectorAll("#tipo-group .tipo-btn").forEach(function(b){ b.className="tipo-btn"; });
+  document.querySelector("#tipo-group .tipo-btn[data-tipo=sacola]").className="tipo-btn selected-sac";
+  toast("Setor criado!");
+}
+
+function renderSetores(){
+  var wrap=document.getElementById("setores-wrap");
+  var busca=(document.getElementById("busca-setor")||{value:""}).value.toLowerCase();
+  var list=busca?setores.filter(function(s){
+    return s.nome.toLowerCase().indexOf(busca)>=0||
+           s.rows.some(function(r){ return r.clone&&r.clone.toLowerCase().indexOf(busca)>=0; });
+  }):setores;
+  if(!list.length){
+    wrap.innerHTML="<div style=\"text-align:center;padding:50px 20px;color:var(--cinza)\"><div style=\"font-size:36px;margin-bottom:10px\">&#127981;</div><div style=\"font-size:15px;font-weight:500\">Nenhum setor cadastrado</div><div style=\"font-size:13px;margin-top:4px\">Clique em + Novo Setor para comecar</div></div>";
+    return;
+  }
+  var html="";
+  list.forEach(function(s){ html+=buildSetor(s); });
+  wrap.innerHTML=html;
+}
+
+function buildSetor(s){
+  var rows=s.rows||[];
+  var tQ=0,tE=0,tM=0,tS=0;
+  rows.forEach(function(r){ tQ+=N(r.qtd); tE+=N(r.ent); tM+=N(r.mor); });
+  tS=Math.max(0,tQ-tE-tM);
+  var pE=tQ?((tE/tQ)*100).toFixed(1):"—";
+  var pM=tQ?((tM/tQ)*100).toFixed(1):"—";
+  var pS=tQ?((tS/tQ)*100).toFixed(1):"—";
+
+  var rowsHtml="";
+  rows.forEach(function(r,ri){
+    var qtd=N(r.qtd),ent=N(r.ent),mor=N(r.mor);
+    var sob=Math.max(0,qtd-ent-mor);
+    var rpE=qtd?((ent/qtd)*100).toFixed(1):"—";
+    var rpM=qtd?((mor/qtd)*100).toFixed(1):"—";
+    var rpS=qtd?((sob/qtd)*100).toFixed(1):"—";
+    rowsHtml+="<tr>";
+    rowsHtml+="<td class=\"L\"><input class=\"fi\" type=\"date\" value=\""+H(r.data||"")+"\" style=\"padding:3px 6px;font-size:12px\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" data-field=\"data\" onchange=\"updRow(this)\"></td>";
+    rowsHtml+="<td class=\"L\"><input class=\"cl-inp\" value=\""+H(r.clone||"")+"\" placeholder=\"Nome do clone\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" data-field=\"clone\" onchange=\"updRow(this)\"></td>";
+    rowsHtml+="<td><input class=\"ni-inp\" type=\"number\" value=\""+H(r.qtd||"")+"\" placeholder=\"0\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" data-field=\"qtd\" onchange=\"updRow(this)\"></td>";
+    rowsHtml+="<td><input class=\"ni-inp\" type=\"number\" value=\""+H(r.ent||"")+"\" placeholder=\"0\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" data-field=\"ent\" onchange=\"updRow(this)\"></td>";
+    rowsHtml+="<td><input class=\"ni-inp\" type=\"number\" value=\""+H(r.mor||"")+"\" placeholder=\"0\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" data-field=\"mor\" onchange=\"updRow(this)\"></td>";
+    rowsHtml+="<td id=\"sob_"+H(s.id)+"_"+ri+"\"><strong>"+sob+"</strong></td>";
+    rowsHtml+="<td class=\""+pctCls(rpE)+"\">"+rpE+(rpE!=="—"?"%":"")+"</td>";
+    rowsHtml+="<td class=\""+pctCls(rpM,true)+"\">"+rpM+(rpM!=="—"?"%":"")+"</td>";
+    rowsHtml+="<td class=\""+pctCls(rpS)+"\">"+rpS+(rpS!=="—"?"%":"")+"</td>";
+    rowsHtml+="<td><button class=\"btn btn-danger btn-sm\" data-sid=\""+H(s.id)+"\" data-ri=\""+ri+"\" onclick=\"delRow(this)\">&#x2715;</button></td>";
+    rowsHtml+="</tr>";
+  });
+
+  var h="<div class=\"setor-card\" id=\"sc_"+H(s.id)+"\">";
+  h+="<div class=\"setor-hdr\" data-sid=\""+H(s.id)+"\" onclick=\"togSetor(this)\">";
+  h+="<div><div class=\"setor-nm\">"+H(s.nome)+" "+tipoBadgeHtml(s.tipo)+"</div>";
+  h+=(s.resp?"<div style=\"font-size:11px;color:var(--cinza);margin-top:2px\">Resp.: "+H(s.resp)+"</div>":"");
+  h+="</div>";
+  h+="<div style=\"display:flex;gap:7px;align-items:center\">";
+  h+="<span style=\"font-size:12px;color:var(--cinza)\">"+rows.length+" clone"+(rows.length!==1?"s":"")+"</span>";
+  h+="<button class=\"btn btn-primary btn-sm\" data-sid=\""+H(s.id)+"\" onclick=\"event.stopPropagation();addRow(this)\">+ Clone</button>";
+  h+="<button class=\"btn btn-danger btn-sm\" data-sid=\""+H(s.id)+"\" onclick=\"event.stopPropagation();delSetor(this)\">&#x2715;</button>";
+  h+="<span id=\"tog_"+H(s.id)+"\" style=\"color:var(--cinza);font-size:14px\">&#9660;</span>";
+  h+="</div></div>";
+  h+="<div id=\"sb_"+H(s.id)+"\" style=\"overflow-x:auto;-webkit-overflow-scrolling:touch\">";
+  h+="<table class=\"prod-table\"><thead><tr>";
+  h+="<th class=\"L\">Data Plantio</th><th class=\"L\" style=\"min-width:150px\">Clone</th>";
+  h+="<th>Qtd</th><th>Entregues</th><th>Mortos</th><th>Sobras</th>";
+  h+="<th>% Entregues</th><th>% Mortos</th><th>% Sobras</th><th></th>";
+  h+="</tr></thead><tbody>"+rowsHtml+"</tbody>";
+  h+="<tfoot><tr class=\"tr-tot\">";
+  h+="<td class=\"L\" colspan=\"2\">TOTAL</td>";
+  h+="<td id=\"tq_"+H(s.id)+"\">"+tQ.toLocaleString("pt-BR")+"</td>";
+  h+="<td id=\"te_"+H(s.id)+"\">"+tE.toLocaleString("pt-BR")+"</td>";
+  h+="<td id=\"tm_"+H(s.id)+"\">"+tM.toLocaleString("pt-BR")+"</td>";
+  h+="<td id=\"ts_"+H(s.id)+"\">"+tS.toLocaleString("pt-BR")+"</td>";
+  h+="<td>"+(tQ?((tE/tQ)*100).toFixed(1)+"%":"—")+"</td>";
+  h+="<td>"+(tQ?((tM/tQ)*100).toFixed(1)+"%":"—")+"</td>";
+  h+="<td>"+(tQ?((tS/tQ)*100).toFixed(1)+"%":"—")+"</td>";
+  h+="<td></td></tr></tfoot></table></div></div>";
+  return h;
+}
+
+function updRow(inp){
+  var sid=inp.dataset.sid, ri=N(inp.dataset.ri), field=inp.dataset.field;
+  var s=setores.find(function(x){ return x.id===sid; });
+  if(!s||!s.rows[ri]) return;
+  s.rows[ri][field]=inp.value;
+  salvar();
+  // update totals without full re-render
+  var tQ=0,tE=0,tM=0,tS=0;
+  s.rows.forEach(function(r){ tQ+=N(r.qtd); tE+=N(r.ent); tM+=N(r.mor); });
+  tS=Math.max(0,tQ-tE-tM);
+  // update sob cell
+  s.rows.forEach(function(r,i){
+    var sc=document.getElementById("sob_"+sid+"_"+i);
+    if(sc){ var sob=Math.max(0,N(r.qtd)-N(r.ent)-N(r.mor)); sc.innerHTML="<strong>"+sob+"</strong>"; }
+  });
+  var g=function(id){ return document.getElementById(id); };
+  if(g("tq_"+sid)) g("tq_"+sid).textContent=tQ.toLocaleString("pt-BR");
+  if(g("te_"+sid)) g("te_"+sid).textContent=tE.toLocaleString("pt-BR");
+  if(g("tm_"+sid)) g("tm_"+sid).textContent=tM.toLocaleString("pt-BR");
+  if(g("ts_"+sid)) g("ts_"+sid).textContent=tS.toLocaleString("pt-BR");
+}
+
+function addRow(btn){
+  var sid=btn.dataset.sid;
+  var s=setores.find(function(x){ return x.id===sid; });
+  if(!s) return;
+  s.rows.push({data:"",clone:"",qtd:"",ent:"",mor:""});
+  salvar(); renderSetores();
+}
+function togSetor(hdr){
+  var sid=hdr.dataset.sid;
+  var body=document.getElementById("sb_"+sid);
+  var tog=document.getElementById("tog_"+sid);
+  if(!body) return;
+  if(body.style.display==="none"){ body.style.display=""; tog.innerHTML="&#9660;"; }
+  else { body.style.display="none"; tog.innerHTML="&#9654;"; }
+}
+function delRow(btn){
+  var sid=btn.dataset.sid, ri=N(btn.dataset.ri);
+  confirmar("Remover este clone?", function(){
+    var s=setores.find(function(x){ return x.id===sid; });
+    if(s){ s.rows.splice(ri,1); salvar(); renderSetores(); }
+  });
+}
+function delSetor(btn){
+  var sid=btn.dataset.sid;
+  confirmar("Excluir este setor e todos os dados?", function(){
+    setores=setores.filter(function(s){ return s.id!==sid; });
+    salvar(); renderSetores(); updateKPIs(); toast("Setor removido.");
+  });
+}
+
+// ================================================================
+// MUDAS
+// ================================================================
+function saveMuda(){
+  var lote=getVal("m-lote"), qtd=N(getVal("m-qtd"));
+  if(!lote||!qtd){ toast("Preencha lote e quantidade.",false); return; }
+  mudas.push({ lote:lote, var:getVal("m-var"), qtd:qtd, custo:F(getVal("m-custo")),
+    status:getVal("m-st")||"Muda", plantio:getVal("m-plantio"), prev:getVal("m-prev"), obs:getVal("m-obs") });
+  salvar(); renderMudas(); updateKPIs();
+  closeMo("mo-muda");
+  clearFields(["m-lote","m-var","m-qtd","m-custo","m-obs","m-plantio","m-prev"]);
+  setVal("m-st","Muda");
+  toast("Muda cadastrada!");
+}
+function renderMudas(){
+  var tbody=document.getElementById("mudas-tbody");
+  var busca=(document.getElementById("busca-muda")||{value:""}).value.toLowerCase();
+  var fs=(document.getElementById("filtro-status-muda")||{value:""}).value;
+  var list=mudas.filter(function(m){
+    var ok=(m.lote.toLowerCase().indexOf(busca)>=0||(m.var||"").toLowerCase().indexOf(busca)>=0);
+    return ok&&(!fs||m.status===fs);
+  });
+  document.getElementById("badge-mudas").textContent=mudas.length;
+  if(!list.length){ tbody.innerHTML="<tr><td colspan=\"9\" style=\"text-align:center;color:var(--cinza);padding:36px\">Nenhuma muda.</td></tr>"; renderCusto(); return; }
+  var sc={Semente:"tag-azul",Muda:"tag-amarelo",Pronta:"tag-verde",Vendida:"tag-terra"};
+  var html="";
+  list.forEach(function(m,i){
+    var ct=m.qtd*(m.custo||0);
+    html+="<tr>";
+    html+="<td><strong>"+H(m.lote)+"</strong></td>";
+    html+="<td>"+H(m.var||"-")+"</td>";
+    html+="<td>"+m.qtd.toLocaleString("pt-BR")+"</td>";
+    html+="<td>"+(m.custo?"R$ "+m.custo.toFixed(2):"—")+"</td>";
+    html+="<td>"+(ct?"R$ "+ct.toFixed(2):"—")+"</td>";
+    html+="<td>"+fData(m.plantio)+"</td>";
+    html+="<td>"+fData(m.prev)+"</td>";
+    html+="<td><span class=\"tag "+(sc[m.status]||"tag-azul")+"\">"+H(m.status)+"</span></td>";
+    html+="<td><button class=\"btn btn-danger btn-sm\" data-idx=\""+i+"\" onclick=\"delMuda(this)\">&#x2715;</button></td>";
+    html+="</tr>";
+  });
+  tbody.innerHTML=html;
+  renderCusto();
+}
+function delMuda(btn){
+  var i=N(btn.dataset.idx);
+  confirmar("Remover esta muda?", function(){
+    mudas.splice(i,1); salvar(); renderMudas(); updateKPIs(); toast("Muda removida.");
+  });
+}
+function renderCusto(){
+  var wrap=document.getElementById("custo-wrap");
+  var byLote={};
+  mudas.forEach(function(m){
+    if(!byLote[m.lote]) byLote[m.lote]={qtd:0,ct:0};
+    byLote[m.lote].qtd+=m.qtd;
+    byLote[m.lote].ct+=m.qtd*(m.custo||0);
+  });
+  if(!Object.keys(byLote).length){ wrap.innerHTML=""; return; }
+  // mortos from setores
+  var mortos={};
+  setores.forEach(function(s){
+    var total=0;
+    s.rows.forEach(function(r){ total+=N(r.mor); });
+    mortos[s.nome]=total;
+  });
+  var rows="";
+  for(var lote in byLote){
+    var d=byLote[lote];
+    var cpm=d.qtd?d.ct/d.qtd:0;
+    var mor=mortos[lote]||0;
+    var vivas=Math.max(1,d.qtd-mor);
+    var cpmm=d.ct/vivas;
+    rows+="<tr>";
+    rows+="<td><strong>"+H(lote)+"</strong></td>";
+    rows+="<td>"+d.qtd.toLocaleString("pt-BR")+"</td>";
+    rows+="<td>"+(d.ct?"R$ "+d.ct.toFixed(2):"—")+"</td>";
+    rows+="<td style=\"font-family:DM Mono,monospace;color:var(--verd-med);font-weight:700\">"+(cpm?"R$ "+cpm.toFixed(4):"—")+"</td>";
+    rows+="<td>"+(mor?"<span style=\"color:var(--erro)\">"+mor+"</span>":"0")+"</td>";
+    rows+="<td style=\"font-family:DM Mono,monospace;color:var(--erro);font-weight:700\">"+(d.ct?"R$ "+cpmm.toFixed(4):"—")+"</td>";
+    rows+="</tr>";
+  }
+  wrap.innerHTML="<div class=\"card\" style=\"margin-top:0\"><div class=\"card-hdr\"><div class=\"card-title\">&#128176; Custo por Lote / Setor</div></div><div class=\"tw\"><table><thead><tr><th>Lote</th><th>Qtd</th><th>Custo Total</th><th>Custo/Muda</th><th>Mortos</th><th>Custo/Muda c/ Mortos</th></tr></thead><tbody>"+rows+"</tbody></table></div></div>";
+}
+
+// ================================================================
+// ESTOQUE
+// ================================================================
+function saveEst(){
+  var nome=getVal("e-nome"), qtd=F(getVal("e-qtd"));
+  if(!nome){ toast("Informe o nome do item.",false); return; }
+  estoqueItems.push({ nome:nome, cat:getVal("e-cat")||"Insumo", qtd:qtd, un:getVal("e-un")||"un", min:F(getVal("e-min")) });
+  salvar(); renderEst();
+  closeMo("mo-est"); clearFields(["e-nome","e-qtd","e-min"]);
+  toast("Item adicionado!");
+}
+function renderEst(){
+  var wrap=document.getElementById("est-cats-wrap");
+  if(!estoqueItems.length){ wrap.innerHTML="<div class=\"card\"><div class=\"card-body\" style=\"color:var(--cinza);text-align:center;padding:36px\">Nenhum item. Clique em + Novo Item.</div></div>"; updateKPIs(); return; }
+  var cats={};
+  estoqueItems.forEach(function(e,i){ if(!cats[e.cat]) cats[e.cat]=[]; cats[e.cat].push({e:e,i:i}); });
+  var html="";
+  for(var cat in cats){
+    html+="<div class=\"card\" style=\"margin-bottom:0\"><div class=\"card-hdr\"><div class=\"card-title\">"+H(cat)+"</div></div><div class=\"tw\"><table><thead><tr><th>Item</th><th>Qtd</th><th>Un.</th><th>Min.</th><th>Status</th><th></th></tr></thead><tbody>";
+    cats[cat].forEach(function(obj){
+      var e=obj.e, idx=obj.i, low=e.qtd<=e.min;
+      html+="<tr>";
+      html+="<td>"+H(e.nome)+"</td><td><strong>"+e.qtd+"</strong></td><td>"+H(e.un)+"</td><td>"+e.min+"</td>";
+      html+="<td><span class=\"tag "+(low?"tag-vermelho":"tag-verde")+"\">"+(low?"&#9888; Baixo":"OK")+"</span></td>";
+      html+="<td style=\"display:flex;gap:4px\">";
+      html+="<button class=\"btn btn-secondary btn-sm\" data-idx=\""+idx+"\" onclick=\"movEstItem(this)\">Mov.</button>";
+      html+="<button class=\"btn btn-danger btn-sm\" data-idx=\""+idx+"\" onclick=\"delEst(this)\">&#x2715;</button>";
+      html+="</td></tr>";
+    });
+    html+="</tbody></table></div></div>";
+  }
+  wrap.innerHTML=html;
+  updateKPIs();
+}
+function movEstItem(btn){
+  var e=estoqueItems[N(btn.dataset.idx)];
+  if(!e) return;
+  setVal("mv-item",e.nome);
+  openMo("mo-mov");
+}
+function delEst(btn){
+  var idx=N(btn.dataset.idx);
+  var e=estoqueItems[idx];
+  if(!e) return;
+  confirmar("Apagar '+e.nome+' do estoque?", function(){
+    estoqueItems.splice(idx,1); salvar(); renderEst(); toast("Item removido.");
+  });
+}
+function saveMov(){
+  var item=getVal("mv-item"), qtd=F(getVal("mv-qtd")), tipo=getVal("mv-tipo");
+  if(!item||!qtd){ toast("Preencha item e quantidade.",false); return; }
+  var idx=estoqueItems.findIndex(function(e){ return e.nome.toLowerCase()===item.toLowerCase(); });
+  if(idx>=0){
+    if(tipo==="entrada") estoqueItems[idx].qtd+=qtd;
+    else if(tipo==="saida") estoqueItems[idx].qtd=Math.max(0,estoqueItems[idx].qtd-qtd);
+    else estoqueItems[idx].qtd=qtd;
+    renderEst();
+  }
+  movs.unshift({ item:item, tipo:tipo, qtd:qtd, obs:getVal("mv-obs"),
+    data:new Date().toLocaleDateString("pt-BR"), hora:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) });
+  salvar(); renderHist();
+  closeMo("mo-mov"); clearFields(["mv-item","mv-qtd","mv-obs"]);
+  toast("Movimentacao registrada!");
+}
+function renderHist(){
+  var w=document.getElementById("hist-wrap");
+  if(!movs.length){ w.innerHTML="<div style=\"color:var(--cinza);font-size:12px;text-align:center;padding:18px 0\">Nenhuma movimentacao.</div>"; return; }
+  var clr={entrada:"var(--verd-med)",saida:"var(--erro)",ajuste:"var(--aviso)"};
+  var html="";
+  movs.slice(0,25).forEach(function(mv){
+    html+="<div style=\"display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--areia)\">";
+    html+="<div style=\"width:7px;height:7px;border-radius:50%;background:"+(clr[mv.tipo]||"var(--cinza)")+";flex-shrink:0\"></div>";
+    html+="<div style=\"flex:1\"><div style=\"font-size:13px;font-weight:500\">"+H(mv.item)+"</div><div style=\"font-size:11px;color:var(--cinza)\">"+H(mv.obs||"—")+" · "+H(mv.data)+" "+H(mv.hora)+"</div></div>";
+    html+="<div style=\"font-family:DM Mono,monospace;font-size:13px;font-weight:600;color:"+(clr[mv.tipo]||"var(--cinza)")+"\">"+(mv.tipo==="entrada"?"+":mv.tipo==="saida"?"-":"=")+mv.qtd+"</div>";
+    html+="</div>";
+  });
+  w.innerHTML=html;
+}
+
+// ================================================================
+// VENDAS
+// ================================================================
+function addVendaVar(){
+  var wrap=document.getElementById("v-vars-wrap");
+  var div=document.createElement("div");
+  div.style.cssText="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:6px";
+  div.innerHTML="<input class=\"fi\" placeholder=\"Variedade / Item\" style=\"margin:0\" oninput=\"calcVTotal()\">"
+    +"<input class=\"fi\" type=\"number\" placeholder=\"Qtd\" style=\"margin:0\" oninput=\"calcVTotal()\">"
+    +"<input class=\"fi\" type=\"number\" step=\"0.01\" placeholder=\"R$ unit.\" style=\"margin:0\" oninput=\"calcVTotal()\">"
+    +"<button type=\"button\" class=\"btn btn-danger btn-sm btn-icon\" onclick=\"this.parentElement.remove();calcVTotal()\">&#x2715;</button>";
+  wrap.appendChild(div);
+}
+function calcVTotal(){
+  var total=0;
+  document.querySelectorAll("#v-vars-wrap > div").forEach(function(row){
+    var inps=row.querySelectorAll("input");
+    total+=F(inps[1].value)*F(inps[2].value);
+  });
+  document.getElementById("v-total-disp").textContent="R$ "+total.toFixed(2).replace(".",",");
+}
+function saveVenda(){
+  var cli=getVal("v-cli");
+  if(!cli){ toast("Informe o cliente.",false); return; }
+  var vars=[], total=0, totalQtd=0;
+  document.querySelectorAll("#v-vars-wrap > div").forEach(function(row){
+    var inps=row.querySelectorAll("input");
+    var nome=inps[0].value.trim(), qtd=F(inps[1].value), unit=F(inps[2].value);
+    if(nome&&qtd){ var sub=qtd*unit; vars.push({nome:nome,qtd:qtd,unit:unit,sub:sub}); total+=sub; totalQtd+=qtd; }
+  });
+  if(!vars.length){ toast("Adicione pelo menos 1 item.",false); return; }
+  vendas.push({ cli:cli, data:getVal("v-data"), entrega:getVal("v-entrega"), status:getVal("v-status")||"Pendente", vars:vars, total:total, totalQtd:totalQtd });
+  salvar(); renderVendas(); updateKPIs();
+  closeMo("mo-venda");
+  clearFields(["v-cli","v-data","v-entrega"]);
+  setVal("v-status","Pendente");
+  document.getElementById("v-vars-wrap").innerHTML="";
+  document.getElementById("v-total-disp").textContent="R$ 0,00";
+  addVendaVar();
+  toast("Venda registrada!");
+}
+function renderVendas(){
+  var tbody=document.getElementById("vendas-tbody");
+  var busca=(document.getElementById("busca-venda")||{value:""}).value.toLowerCase();
+  var list=busca?vendas.filter(function(v){ return v.cli.toLowerCase().indexOf(busca)>=0; }):vendas;
+  if(!list.length){ tbody.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:var(--cinza);padding:36px\">Nenhuma venda.</td></tr>"; return; }
+  var sc={Pendente:"tag-amarelo",Pago:"tag-verde",Entregue:"tag-azul"};
+  var html="";
+  list.forEach(function(v,i){
+    var varStr=(v.vars||[]).map(function(x){ return H(x.nome)+" ("+x.qtd+"un)"; }).join("<br>");
+    html+="<tr>";
+    html+="<td>"+fData(v.data)+"</td>";
+    html+="<td>"+(v.entrega?"<span style=\"color:var(--verd-med)\">"+fData(v.entrega)+"</span>":"<span style=\"color:var(--cinza-c)\">—</span>")+"</td>";
+    html+="<td><strong>"+H(v.cli)+"</strong></td>";
+    html+="<td style=\"font-size:12px\">"+varStr+"</td>";
+    html+="<td>"+(v.totalQtd||0).toLocaleString("pt-BR")+"</td>";
+    html+="<td><strong>R$ "+(v.total||0).toFixed(2)+"</strong></td>";
+    html+="<td><span class=\"tag "+(sc[v.status]||"tag-amarelo")+"\">"+H(v.status)+"</span></td>";
+    html+="<td style=\"display:flex;gap:4px\">";
+    html+="<button class=\"btn btn-secondary btn-sm\" data-idx=\""+i+"\" onclick=\"imprimirPedido(this)\">&#128424;</button>";
+    html+="<button class=\"btn btn-danger btn-sm\" data-idx=\""+i+"\" onclick=\"delVenda(this)\">&#x2715;</button>";
+    html+="</td></tr>";
+  });
+  tbody.innerHTML=html;
+}
+function delVenda(btn){
+  var i=N(btn.dataset.idx);
+  confirmar("Remover esta venda?", function(){
+    vendas.splice(i,1); salvar(); renderVendas(); updateKPIs(); toast("Venda removida.");
+  });
+}
+
+// ================================================================
+// CLIENTES
+// ================================================================
+function saveCli(){
+  var nome=getVal("c-nome");
+  if(!nome){ toast("Informe o nome.",false); return; }
+  var loc=getVal("c-loc");
+  if(loc&&loc.indexOf("http")!==0){ toast("O link deve comecar com http.",false); return; }
+  clientes.push({ nome:nome, tel:getVal("c-tel"), cidade:getVal("c-cidade"), loc:loc, obs:getVal("c-obs"), compras:0, total:0 });
+  salvar(); renderClientes();
+  closeMo("mo-cli"); clearFields(["c-nome","c-tel","c-cidade","c-loc","c-obs"]);
+  toast("Cliente salvo!");
+}
+function renderClientes(){
+  var tbody=document.getElementById("cli-tbody");
+  var busca=(document.getElementById("busca-cli")||{value:""}).value.toLowerCase();
+  var list=busca?clientes.filter(function(c){ return c.nome.toLowerCase().indexOf(busca)>=0; }):clientes;
+  if(!list.length){ tbody.innerHTML="<tr><td colspan=\"7\" style=\"text-align:center;color:var(--cinza);padding:36px\">Nenhum cliente.</td></tr>"; return; }
+  var html="";
+  list.forEach(function(c,i){
+    var locCell=c.loc?"<a href=\""+H(c.loc)+"\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--verd-med)\">&#128205; Ver mapa</a>":"—";
+    html+="<tr>";
+    html+="<td><strong>"+H(c.nome)+"</strong></td><td>"+H(c.tel||"—")+"</td><td>"+H(c.cidade||"—")+"</td>";
+    html+="<td>"+locCell+"</td><td>"+(c.compras||0)+"</td><td>R$ "+(c.total||0).toFixed(2)+"</td>";
+    html+="<td><button class=\"btn btn-danger btn-sm\" data-idx=\""+i+"\" onclick=\"delCli(this)\">&#x2715;</button></td>";
+    html+="</tr>";
+  });
+  tbody.innerHTML=html;
+}
+function delCli(btn){
+  var i=N(btn.dataset.idx);
+  confirmar("Remover este cliente?", function(){
+    clientes.splice(i,1); salvar(); renderClientes(); toast("Cliente removido.");
+  });
+}
+
+// ================================================================
+// AGENDA
+// ================================================================
+function saveTar(){
+  var titulo=getVal("t-titulo");
+  if(!titulo){ toast("Informe o titulo.",false); return; }
+  var tipo=getVal("t-tipo"), data=getVal("t-data"), hora=getVal("t-hora");
+  var icons={agua:"&#128167;",adubo:"&#127807;",urgente:"&#128680;","":"&#128203;"};
+  var div=document.createElement("div");
+  div.className="ev-card "+(tipo||"");
+  div.innerHTML="<div class=\"ev-title\">"+(icons[tipo]||"&#128203;")+" "+H(titulo)+"</div>"
+    +"<div class=\"ev-time\">"+(data?fData(data):"Sem data")+(hora?" - "+H(hora):"")+"</div>"
+    +"<div class=\"ev-det\">"+H(getVal("t-lote"))+" "+H(getVal("t-det"))+"</div>";
+  document.getElementById("ev-wrap").appendChild(div);
+  closeMo("mo-tar"); clearFields(["t-titulo","t-data","t-hora","t-lote","t-det"]);
+  toast("Tarefa adicionada!");
+}
+function renderCal(){
+  var meses=["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  document.getElementById("cal-mes").textContent=meses[calMes]+" "+calAno;
+  var first=new Date(calAno,calMes,1).getDay();
+  var days=new Date(calAno,calMes+1,0).getDate();
+  var prev=new Date(calAno,calMes,0).getDate();
+  var today=new Date();
+  var html="";
+  for(var i=first-1;i>=0;i--) html+="<div class=\"cal-day other\">"+(prev-i)+"</div>";
+  for(var d=1;d<=days;d++){
+    var isT=d===today.getDate()&&calMes===today.getMonth()&&calAno===today.getFullYear();
+    html+="<div class=\"cal-day"+(isT?" today":"")+"\">"+d+"</div>";
+  }
+  var rem=(first+days)%7;
+  for(var r=1;r<=(rem?7-rem:0);r++) html+="<div class=\"cal-day other\">"+r+"</div>";
+  document.getElementById("cal-days").innerHTML=html;
+}
+function chMes(dir){
+  calMes+=dir;
+  if(calMes>11){ calMes=0; calAno++; }
+  if(calMes<0){ calMes=11; calAno--; }
+  renderCal();
+}
+
+// ================================================================
+// FINANCEIRO
+// ================================================================
+function saveLan(){
+  var desc=getVal("l-desc"), val=F(getVal("l-val"));
+  if(!desc||!val){ toast("Preencha descricao e valor.",false); return; }
+  lancamentos.push({ desc:desc, tipo:getVal("l-tipo")||"despesa", cat:getVal("l-cat")||"Outros", val:val, data:getVal("l-data") });
+  salvar(); renderFin();
+  closeMo("mo-lan"); clearFields(["l-desc","l-val"]);
+  toast("Lancamento salvo!");
+}
+function renderFin(){
+  var tbody=document.getElementById("fin-tbody");
+  if(!lancamentos.length){ tbody.innerHTML="<tr><td colspan=\"6\" style=\"text-align:center;color:var(--cinza);padding:36px\">Nenhum lancamento.</td></tr>"; updFinKPIs(); return; }
+  var html="";
+  lancamentos.forEach(function(l,i){
+    html+="<tr>";
+    html+="<td>"+fData(l.data)+"</td><td>"+H(l.desc)+"</td><td>"+H(l.cat)+"</td>";
+    html+="<td><span class=\"tag "+(l.tipo==="receita"?"tag-verde":"tag-vermelho")+"\">"+(l.tipo==="receita"?"&#8593; Receita":"&#8595; Despesa")+"</span></td>";
+    html+="<td style=\"color:"+(l.tipo==="receita"?"var(--verd)":"var(--erro)")+"\"><strong>R$ "+l.val.toFixed(2)+"</strong></td>";
+    html+="<td><button class=\"btn btn-danger btn-sm\" data-idx=\""+i+"\" onclick=\"delLan(this)\">&#x2715;</button></td>";
+    html+="</tr>";
+  });
+  tbody.innerHTML=html;
+  updFinKPIs();
+}
+function delLan(btn){
+  var i=N(btn.dataset.idx);
+  confirmar("Remover este lancamento?", function(){
+    lancamentos.splice(i,1); salvar(); renderFin(); toast("Lancamento removido.");
+  });
+}
+function updFinKPIs(){
+  var rec=lancamentos.filter(function(l){ return l.tipo==="receita"; }).reduce(function(s,l){ return s+l.val; },0);
+  var des=lancamentos.filter(function(l){ return l.tipo==="despesa"; }).reduce(function(s,l){ return s+l.val; },0);
+  var sal=rec-des;
+  document.getElementById("f-rec").textContent=rec.toFixed(2).replace(".",",");
+  document.getElementById("f-des").textContent=des.toFixed(2).replace(".",",");
+  document.getElementById("f-sal").textContent=sal.toFixed(2).replace(".",",");
+  document.getElementById("f-sal-el").style.color=sal>=0?"var(--verd)":"var(--erro)";
+}
+
+// ================================================================
+// RELATORIOS
+// ================================================================
+function renderRel(){
+  var rec=lancamentos.filter(function(l){ return l.tipo==="receita"; }).reduce(function(s,l){ return s+l.val; },0);
+  var des=lancamentos.filter(function(l){ return l.tipo==="despesa"; }).reduce(function(s,l){ return s+l.val; },0);
+  var items=[
+    ["Mudas totais", mudas.reduce(function(s,m){ return s+m.qtd; },0).toLocaleString("pt-BR")],
+    ["Lotes", mudas.length],
+    ["Clientes", clientes.length],
+    ["Vendas", vendas.length],
+    ["Setores", setores.length],
+    ["Receita total", "R$ "+rec.toFixed(2)],
+    ["Despesas total", "R$ "+des.toFixed(2)],
+    ["Saldo", "R$ "+(rec-des).toFixed(2)]
+  ];
+  var html="";
+  items.forEach(function(item){
+    html+="<div style=\"display:flex;justify-content:space-between;padding:9px;background:var(--areia);border-radius:7px\">";
+    html+="<span style=\"color:var(--cinza);font-size:13px\">"+H(item[0])+"</span><strong>"+H(String(item[1]))+"</strong></div>";
+  });
+  document.getElementById("rel-wrap").innerHTML=html;
+}
+
+// ================================================================
+// EXPORTAR CSV
+// ================================================================
+function toCSV(fn, rows){
+  var bom="﻿";
+  var lines=[];
+  for(var i=0;i<rows.length;i++){
+    var cols=[];
+    for(var j=0;j<rows[i].length;j++){
+      var v=rows[i][j]==null?"":String(rows[i][j]);
+      v=v.split('"').join('""');
+      cols.push('"'+v+'"');
+    }
+    lines.push(cols.join(";"));
+  }
+  var csv=bom+lines.join("\r\n");
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=fn;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  toast("Exportado!");
+}
+function exportCSV(tipo){
+  if(tipo==="setores"){
+    var rows=[["Setor","Tipo","Responsavel","Data Plantio","Clone","Qtd","Entregues","Mortos","Sobras","% Ent","% Mor","% Sob"]];
+    setores.forEach(function(s){
+      s.rows.forEach(function(r){
+        var q=N(r.qtd),e=N(r.ent),m=N(r.mor),sob=Math.max(0,q-e-m);
+        rows.push([s.nome,s.tipo||"",s.resp||"",r.data||"",r.clone||"",q,e,m,sob,q?((e/q)*100).toFixed(1)+"%":"—",q?((m/q)*100).toFixed(1)+"%":"—",q?((sob/q)*100).toFixed(1)+"%":"—"]);
+      });
+    });
+    toCSV("producao.csv",rows);
+  } else if(tipo==="mudas"){
+    var rows=[["Lote","Variedade","Qtd","Custo/Muda","Custo Total","Status","Plantio","Prev. Venda"]];
+    mudas.forEach(function(m){ rows.push([m.lote,m.var||"",m.qtd,m.custo||0,(m.qtd*(m.custo||0)).toFixed(2),m.status,fData(m.plantio),fData(m.prev)]); });
+    toCSV("mudas.csv",rows);
+  } else if(tipo==="estoque"){
+    var rows=[["Item","Categoria","Qtd","Unidade","Minimo","Status"]];
+    estoqueItems.forEach(function(e){ rows.push([e.nome,e.cat,e.qtd,e.un,e.min,e.qtd<=e.min?"Baixo":"OK"]); });
+    toCSV("estoque.csv",rows);
+  } else if(tipo==="vendas"){
+    var rows=[["Data Pedido","Data Entrega","Cliente","Itens","Total Mudas","Valor Total","Status"]];
+    vendas.forEach(function(v){ rows.push([fData(v.data),fData(v.entrega),v.cli,(v.vars||[]).map(function(x){ return x.nome+"("+x.qtd+"x"+x.unit+")"; }).join("|"),v.totalQtd||0,(v.total||0).toFixed(2),v.status]); });
+    toCSV("vendas.csv",rows);
+  } else if(tipo==="fin"){
+    var rows=[["Data","Descricao","Categoria","Tipo","Valor"]];
+    lancamentos.forEach(function(l){ rows.push([fData(l.data),l.desc,l.cat,l.tipo,l.val.toFixed(2)]); });
+    toCSV("financeiro.csv",rows);
+  } else if(tipo==="clientes"){
+    var rows=[["Nome","Telefone","Cidade","Link","Obs"]];
+    clientes.forEach(function(c){ rows.push([c.nome,c.tel||"",c.cidade||"",c.loc||"",c.obs||""]); });
+    toCSV("clientes.csv",rows);
+  }
+}
+
+// ================================================================
+// IMPRIMIR
+// ================================================================
+function printHdr(titulo){
+  return "<div class=\"print-hdr\"><div><div class=\"print-logo\">CafeMuda</div><div style=\"font-size:11px;color:var(--cinza)\">Gestao de Viveiro</div></div>"
+    +"<div class=\"print-info\"><strong>"+H(titulo)+"</strong><br>Emitido: "+new Date().toLocaleDateString("pt-BR")+" "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"</div></div>";
+}
+function printTbl(headers, rows){
+  var ths=headers.map(function(h){ return "<th>"+H(h)+"</th>"; }).join("");
+  var trs=rows.map(function(r){ return "<tr>"+r.map(function(c){ return "<td>"+c+"</td>"; }).join("")+"</tr>"; }).join("");
+  return "<table class=\"ptable\"><thead><tr>"+ths+"</tr></thead><tbody>"+trs+"</tbody></table>";
+}
+function showPrint(html){
+  document.getElementById("print-content").innerHTML=html;
+  document.getElementById("print-area").classList.add("show");
+}
+function imprimirSetores(){
+  var html=printHdr("Producao por Setor");
+  setores.forEach(function(s){
+    html+="<div class=\"print-title\">"+H(s.nome)+"</div>";
+    var rows=s.rows.map(function(r){ var q=N(r.qtd),e=N(r.ent),m=N(r.mor),sob=Math.max(0,q-e-m); return [r.data||"—",H(r.clone||"—"),q,e,m,sob,q?((e/q)*100).toFixed(1)+"%":"—",q?((m/q)*100).toFixed(1)+"%":"—",q?((sob/q)*100).toFixed(1)+"%":"—"]; });
+    html+=printTbl(["Data Plantio","Clone","Qtd","Entregues","Mortos","Sobras","% Ent","% Mor","% Sob"],rows);
+  });
+  showPrint(html);
+}
+function imprimirMudas(){
+  var rows=mudas.map(function(m){ return [H(m.lote),H(m.var||"-"),m.qtd,m.custo?"R$ "+m.custo.toFixed(2):"—",(m.qtd*(m.custo||0)).toFixed(2),H(m.status),fData(m.plantio),fData(m.prev)]; });
+  showPrint(printHdr("Relatorio de Mudas")+printTbl(["Lote","Variedade","Qtd","Custo/Muda","Custo Total","Status","Plantio","Prev."],rows));
+}
+function imprimirEst(){
+  var rows=estoqueItems.map(function(e){ return [H(e.nome),H(e.cat),e.qtd,H(e.un),e.min,e.qtd<=e.min?"BAIXO":"OK"]; });
+  showPrint(printHdr("Relatorio de Estoque")+printTbl(["Item","Categoria","Qtd","Un.","Min.","Status"],rows));
+}
+function imprimirVendas(){
+  var rows=vendas.map(function(v){ return [fData(v.data),fData(v.entrega||""),H(v.cli),(v.vars||[]).map(function(x){ return H(x.nome)+"("+x.qtd+"un)"; }).join(" | "),(v.totalQtd||0).toLocaleString("pt-BR"),"R$ "+(v.total||0).toFixed(2),H(v.status)]; });
+  showPrint(printHdr("Relatorio de Vendas")+printTbl(["Data Pedido","Entrega","Cliente","Variedades","Qtd Mudas","Valor","Status"],rows));
+}
+function imprimirPedido(btn){
+  var v=vendas[N(btn.dataset.idx)]; if(!v) return;
+  var rows=(v.vars||[]).map(function(x){ return [H(x.nome),x.qtd.toLocaleString("pt-BR"),"R$ "+x.unit.toFixed(2),"R$ "+x.sub.toFixed(2)]; });
+  var html=printHdr("Pedido de Venda")
+    +"<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;font-size:13px\">"
+    +"<div><strong>Cliente:</strong> "+H(v.cli)+"<br><strong>Data:</strong> "+fData(v.data)+"</div>"
+    +"<div><strong>Entrega:</strong> "+(v.entrega?fData(v.entrega):"—")+"<br><strong>Status:</strong> "+H(v.status)+"</div></div>"
+    +"<div class=\"print-title\">Itens do Pedido</div>"
+    +printTbl(["Variedade","Qtd","Vlr Unit.","Subtotal"],rows)
+    +"<div style=\"display:flex;justify-content:flex-end;margin-top:12px\"><div style=\"background:var(--verd-esc);color:var(--folha);padding:12px 20px;border-radius:8px;text-align:right\"><div style=\"font-size:11px;opacity:.8\">TOTAL DO PEDIDO</div><div style=\"font-family:Playfair Display,serif;font-size:22px;font-weight:700\">R$ "+(v.total||0).toFixed(2)+"</div></div></div>"
+    +"<div style=\"display:flex;gap:32px;margin-top:40px\">"
+    +"<div style=\"flex:1;border-top:1px solid var(--cafe);padding-top:8px;font-size:11px;color:var(--cinza);text-align:center\">Assinatura do Vendedor</div>"
+    +"<div style=\"flex:1;border-top:1px solid var(--cafe);padding-top:8px;font-size:11px;color:var(--cinza);text-align:center\">Assinatura do Cliente</div>"
+    +"<div style=\"flex:1;border-top:1px solid var(--cafe);padding-top:8px;font-size:11px;color:var(--cinza);text-align:center\">Data de Recebimento</div></div>";
+  showPrint(html);
+}
+function imprimirFin(){
+  var rec=lancamentos.filter(function(l){ return l.tipo==="receita"; }).reduce(function(s,l){ return s+l.val; },0);
+  var des=lancamentos.filter(function(l){ return l.tipo==="despesa"; }).reduce(function(s,l){ return s+l.val; },0);
+  var rows=lancamentos.map(function(l){ return [fData(l.data),H(l.desc),H(l.cat),l.tipo==="receita"?"Receita":"Despesa","R$ "+l.val.toFixed(2)]; });
+  var html=printHdr("Relatorio Financeiro")+printTbl(["Data","Descricao","Categoria","Tipo","Valor"],rows)
+    +"<div style=\"display:flex;justify-content:flex-end;margin-top:12px\"><div style=\"background:var(--verd-esc);color:var(--folha);padding:14px 20px;border-radius:8px\">"
+    +"<div style=\"font-size:12px;margin-bottom:4px\">Receitas: R$ "+rec.toFixed(2)+"</div>"
+    +"<div style=\"font-size:12px;margin-bottom:8px\">Despesas: R$ "+des.toFixed(2)+"</div>"
+    +"<div style=\"font-family:Playfair Display,serif;font-size:20px;font-weight:700\">Saldo: R$ "+(rec-des).toFixed(2)+"</div></div></div>";
+  showPrint(html);
+}
+
+// ================================================================
+// EXPORT MENU
+// ================================================================
+function toggleExpMenu(btn){
+  closeExpMenus(btn.nextElementSibling);
+  var menu=btn.nextElementSibling;
+  menu.classList.toggle("open");
+  setTimeout(function(){
+    document.addEventListener("click",function h(e){
+      if(!btn.parentElement.contains(e.target)){ menu.classList.remove("open"); }
+      document.removeEventListener("click",h);
+    });
+  },10);
+}
+function closeExpMenus(except){
+  document.querySelectorAll(".exp-menu.open").forEach(function(m){
+    if(m!==except) m.classList.remove("open");
+  });
+}
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener("DOMContentLoaded", function(){
+  carregar();
+  // Nav
+  document.querySelectorAll(".nb[data-page]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goPage(btn.dataset.page); });
+  });
+  // Modais fechar ao clicar fora
+  document.querySelectorAll(".mo").forEach(function(o){
+    o.addEventListener("click", function(e){ if(e.target===o) o.classList.remove("open"); });
+  });
+  // Data
+  var td=document.getElementById("tb-date");
+  if(td) td.textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  // Init venda var row
+  addVendaVar();
+  // Render tudo
+  renderSetores();
+  renderMudas();
+  renderEst();
+  renderHist();
+  renderVendas();
+  renderClientes();
+  renderFin();
+  renderCal();
+  updateKPIs();
+});
+</script>
+</body>
+</html>
